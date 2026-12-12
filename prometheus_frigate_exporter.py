@@ -278,11 +278,26 @@ class CustomCollector(object):
                                                      'Detector start time (unix timestamp)',
                                                      labels=['name'])
 
+        detector_cpu_usage = GaugeMetricFamily('frigate_detector_cpu_usage_percent',
+                                               'Detector process CPU usage %',
+                                               labels=['name'])
+
+        detector_mem_usage = GaugeMetricFamily('frigate_detector_mem_usage_percent',
+                                               'Detector process memory usage %',
+                                               labels=['name'])
+
+        detector_temperature = GaugeMetricFamily('frigate_detector_temperature_celsius',
+                                                 'Detector temperature in Celsius',
+                                                 labels=['name'])
+
         try:
             for detector_name, detector_stats in stats['detectors'].items():
                 add_metric(detector_inference_speed, [detector_name], detector_stats, 'inference_speed',
                            0.001)  # ms to seconds
                 add_metric(detector_detection_start, [detector_name], detector_stats, 'detection_start')
+                add_metric(detector_cpu_usage, [detector_name], detector_stats, 'cpu')
+                add_metric(detector_mem_usage, [detector_name], detector_stats, 'mem')
+                add_metric(detector_temperature, [detector_name], detector_stats, 'temperature')
                 self.add_metric_process(cpu_usages, stats['detectors'], detector_name, 'pid', 'detect', 'cpu',
                                         'Detector')
                 self.add_metric_process(mem_usages, stats['detectors'], detector_name, 'pid', 'detect', 'mem',
@@ -292,6 +307,9 @@ class CustomCollector(object):
 
         yield detector_inference_speed
         yield detector_detection_start
+        yield detector_cpu_usage
+        yield detector_mem_usage
+        yield detector_temperature
 
         # detector process stats
         try:
